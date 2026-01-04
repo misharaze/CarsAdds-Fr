@@ -13,139 +13,173 @@ export default function ChatPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const [otherUser, setOtherUser] = useState(null);
+  const [typing, setTyping] = useState(false);
+
   const bottomRef = useRef(null);
   const token = localStorage.getItem("token");
+  let typingTimeout = useRef(null);
+
+  /* =========================
+     ЗАГРУЗКА СОБЕСЕДНИКА
+  ========================= */
+  useEffect(() => {
+    const loadHeader = async () => {
+      try {
+        const res = await fetch(
+          `${API_URL}/api/messages/conversation/${id}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
+        );
+
+        if (res.ok) {
+          setOtherUser(await res.json());
+        }
+      } catch (e) {
+        console.error("Ошибка загрузки собеседника");
+      }
+    };
+
+    loadHeader();
+  }, [id]);
 
   /* =========================
      ЗАГРУЗКА СООБЩЕНИЙ
   ========================= */
   const loadMessages = async () => {
-    if (!token) return;
-
     try {
       setLoading(true);
-      setError(null);
-
       const res = await fetch(`${API_URL}/api/messages/${id}`, {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
+        headers: { Authorization: `Bearer ${token}` }
       });
 
       const data = await res.json();
-
       if (!res.ok) {
-        setError(data.error || "Ошибка загрузки диалога");
+        setError(data.error || "Ошибка загрузки");
         return;
       }
 
-      setMessages(Array.isArray(data) ? data : []);
-    } catch (err) {
-      console.error("Ошибка загрузки сообщений:", err);
+      setMessages(data);
+    } catch {
       setError("Сервер недоступен");
     } finally {
       setLoading(false);
     }
   };
 
-  /* =========================
-     ПЕРВИЧНАЯ ЗАГРУЗКА
-  ========================= */
   useEffect(() => {
     loadMessages();
   }, [id]);
 
   /* =========================
-     АВТОСКРОЛЛ ВНИЗ
+     АВТОСКРОЛЛ
   ========================= */
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, typing]);
 
   /* =========================
-     ОТПРАВКА СООБЩЕНИЯ
+     ОТПРАВКА
   ========================= */
   const sendMessage = async () => {
-    if (!text.trim() || !token) return;
+    if (!text.trim()) return;
 
-    try {
-      const res = await fetch(`${API_URL}/api/messages`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          conversationId: id,
-          text
-        })
-      });
+    const res = await fetch(`${API_URL}/api/messages`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify({ conversationId: id, text })
+    });
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        alert(data.error || "Ошибка отправки сообщения");
-        return;
-      }
-
+    if (res.ok) {
       setText("");
-      await loadMessages();
-
-    } catch (err) {
-      console.error("Ошибка отправки сообщения:", err);
-      alert("Сервер недоступен");
+      loadMessages();
     }
   };
 
   /* =========================
-     RENDER
+     TYPING
   ========================= */
-  if (loading) {
-    return <div className="chat chat--loading">Загрузка диалога…</div>;
-  }
+  const handleTyping = e => {
+    setText(e.target.value);
+    setTyping(true);
 
-  if (error) {
+    clearTimeout(typingTimeout.current);
+    typingTimeout.current = setTimeout(() => {
+      setTyping(false);
+    }, 1200);
+  };
+
+  if (loading) return <div className="chat">Загрузка…</div>;
+  if (error)
     return (
       <div className="chat chat--error">
-        <p>{error}</p>
-        <button onClick={() => navigate("/messages")}>
-          ← Назад к диалогам
-        </button>
+        {error}
+        <button onClick={() => navigate("/messages")}>Назад</button>
       </div>
     );
-  }
 
   return (
     <div className="chat">
-      <div className="chat__messages">
-        {messages.length === 0 && (
-          <div className="chat__empty">
-            Пока нет сообщений. Напишите первым 👋
-          </div>
-        )}
+      {/* ===== HEADER ===== */}
+      <div className="chat__header">
+        <img
+          src={otherUser?.avatar || "/avatar-placeholder.png"}
+          className="chat__avatar"
+        />
+        <div>
+          <div className="chat__name">{otherUser?.name}</div>
+          <div className="chat__status">онлайн</div>
+        </div>
+      </div>
 
+      {/* ===== MESSAGES ===== */}
+      <div className="chat__messages">
         {messages.map(m => (
           <div
             key={m.id}
-            className={`bubble ${m.isMine ? "mine" : ""}`}
+            className={`message ${
+              m.isMine ? "message--mine" : "message--other"
+            }`}
           >
-            <div className="text">{m.text}</div>
-            <span className="time">
-              {new Date(m.createdAt).toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit"
-              })}
-            </span>
+            {!m.isMine && (
+              <img
+                src={otherUser?.avatar || "/avatar-placeholder.png"}
+                className="message__avatar"
+              />
+            )}
+
+            <div className="message__bubble">
+              <div className="message__text">{m.text}</div>
+              <div className="message__time">
+                {new Date(m.createdAt).toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit"
+                })}
+              </div>
+            </div>
           </div>
         ))}
+
+        {typing && (
+          <div className="chat__typing">
+            {otherUser?.name} печатает…
+          </div>
+        )}
 
         <div ref={bottomRef} />
       </div>
 
+      {/* ===== INPUT ===== */}
       <div className="chat__input">
         <input
           value={text}
-          onChange={e => setText(e.target.value)}
+          onChange={handleTyping}
           placeholder="Введите сообщение…"
           onKeyDown={e => e.key === "Enter" && sendMessage()}
         />
