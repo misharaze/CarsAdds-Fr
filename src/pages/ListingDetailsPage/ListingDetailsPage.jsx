@@ -60,13 +60,15 @@ const res = await fetch(`${API_URL}/api/messages/start`, {
     return;
   }
 
-  const data = await res.json();
+ const data = await res.json();
 
-  // 👉 переход в диалог
-  navigate(`/messages/${data.conversationId}`);
-};
+if (!res.ok && !data.conversationId) {
+  alert(data.error || "Ошибка");
+  return;
+}
 
-
+navigate(`/messages/${data.conversationId}`);
+}
 
 
   return (

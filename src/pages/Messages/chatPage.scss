@@ -1,13 +1,7 @@
 .chat {
-  display: flex;
-  flex-direction: column;
-  height: calc(100vh - 120px);
-  max-width: 900px;
-  margin: 0 auto;
-  background: #f5f6fa;
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+ height: calc(100vh - 180px);
+  max-width: 820px;
+  margin: 40px auto;
 }
 
 /* ===== HEADER ===== */
@@ -118,4 +112,9 @@
   background: #4f8cff;
   color: #fff;
   border: none;
+}
+.messages-page,
+.chat-page {
+  background: radial-gradient(circle at top, #1c1f2a, #0f1118);
+  min-height: 100vh;
 }
