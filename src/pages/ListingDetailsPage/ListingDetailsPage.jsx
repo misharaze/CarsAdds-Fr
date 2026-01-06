@@ -54,11 +54,7 @@ const res = await fetch(`${API_URL}/api/messages/start`, {
   })
 });
 
-  if (!res.ok) {
-    const err = await res.json();
-    alert(err.error || "Ошибка");
-    return;
-  }
+
 
  const data = await res.json();
 
