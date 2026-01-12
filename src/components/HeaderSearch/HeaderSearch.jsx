@@ -46,7 +46,7 @@ export default function HeaderSearch() {
       <div className="header-search">
         <SearchIcon />
         <input
-          placeholder="Поиск авто…"
+          placeholder="Recherche une auto…"
           value={query}
           onChange={e => setQuery(e.target.value)}
           onFocus={() => results.length && setOpen(true)}
@@ -84,7 +84,7 @@ export default function HeaderSearch() {
           <div className="mobile-search__header">
             <input
               autoFocus
-              placeholder="Поиск автомобиля…"
+              placeholder="Recherche une auto…"
               value={query}
               onChange={e => setQuery(e.target.value)}
             />

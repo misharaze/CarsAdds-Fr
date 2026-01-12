@@ -5,18 +5,27 @@ export default function ContactPage() {
   return (
     <div className="contact">
       <div className="contact__container">
-        <h1>Получить консультацию</h1>
+        <h1>Demander une consultation</h1>
         <p>
-          Оставьте заявку — мы свяжемся с вами и подберём лучший автомобиль
+          Laissez une demande — nous vous contacterons
+          et vous aiderons à trouver le meilleur véhicule
         </p>
 
         <form className="contact__form">
-          <input type="text" placeholder="Ваше имя" />
-          <input type="tel" placeholder="Телефон" />
-          <input type="email" placeholder="Email (необязательно)" />
-          <textarea placeholder="Комментарий или пожелания" rows="4" />
+          <input type="text" placeholder="Votre nom" />
+          <input type="tel" placeholder="Téléphone" />
+          <input
+            type="email"
+            placeholder="Email (facultatif)"
+          />
+          <textarea
+            placeholder="Commentaire ou souhaits"
+            rows="4"
+          />
 
-          <button type="submit">Отправить заявку</button>
+          <button type="submit">
+            Envoyer la demande
+          </button>
         </form>
       </div>
     </div>

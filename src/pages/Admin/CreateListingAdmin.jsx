@@ -4,7 +4,6 @@ import Button from "../../components/ui/Button/Button";
 import "./CreateListingAdmin.scss";
 import { API_URL } from "../../config/api";
 
-
 export default function CreateListingAdmin() {
   const token = localStorage.getItem("token");
 
@@ -19,21 +18,21 @@ export default function CreateListingAdmin() {
     mileage: ""
   });
 
-  /* ===== ЗАГРУЗКА ПОЛЬЗОВАТЕЛЕЙ ===== */
+  /* ===== CHARGEMENT DES UTILISATEURS ===== */
   useEffect(() => {
     fetch(`${API_URL}/api/admin/users`, {
       headers: { Authorization: `Bearer ${token}` }
     })
       .then(res => res.json())
       .then(data => setUsers(data.items || []))
-      .catch(() => toast.error("Ошибка загрузки пользователей"));
+      .catch(() => toast.error("Erreur de chargement des utilisateurs"));
   }, []);
 
   const change = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  /* ===== СОЗДАНИЕ ОДНОГО ОБЪЯВЛЕНИЯ ===== */
+  /* ===== CRÉATION D’UNE ANNONCE ===== */
   const submitOne = async (e) => {
     e.preventDefault();
 
@@ -60,16 +59,16 @@ export default function CreateListingAdmin() {
     });
 
     if (res.ok) {
-      toast.success("✅ Авто добавлено");
+      toast.success("✅ Véhicule ajouté");
       setForm({ brand: "", model: "", price: "", mileage: "" });
       setImageFile(null);
       setSelectedUser("");
     } else {
-      toast.error("Ошибка добавления");
+      toast.error("Erreur lors de l’ajout");
     }
   };
 
-  /* ===== МАССОВАЯ ЗАГРУЗКА ===== */
+  /* ===== IMPORTATION EN MASSE ===== */
   const handleFileUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -87,24 +86,24 @@ export default function CreateListingAdmin() {
     });
 
     res.ok
-      ? toast.success("📦 Массово загружено")
-      : toast.error("Ошибка загрузки");
+      ? toast.success("📦 Importation en masse réussie")
+      : toast.error("Erreur lors de l’importation");
   };
 
   return (
     <div className="admin-create">
-      <h1 className="admin-title">➕ Создание объявления</h1>
+      <h1 className="admin-title">➕ Création d’une annonce</h1>
 
-      {/* ===== ОДИНОЧНОЕ ===== */}
+      {/* ===== ANNONCE UNIQUE ===== */}
       <div className="admin-card">
-        <h2>🚗 Добавить авто</h2>
+        <h2>🚗 Ajouter un véhicule</h2>
 
         <form className="admin-form" onSubmit={submitOne}>
           <select
             value={selectedUser}
             onChange={(e) => setSelectedUser(e.target.value)}
           >
-            <option value="">👑 От имени администратора</option>
+            <option value="">👑 Au nom de l’administrateur</option>
             {users.map(u => (
               <option key={u.id} value={u.id}>
                 {u.email}
@@ -113,10 +112,33 @@ export default function CreateListingAdmin() {
           </select>
 
           <div className="grid">
-            <input name="brand" placeholder="Марка" value={form.brand} onChange={change} required />
-            <input name="model" placeholder="Модель" value={form.model} onChange={change} required />
-            <input name="price" placeholder="Цена (€)" value={form.price} onChange={change} required />
-            <input name="mileage" placeholder="Пробег (км)" value={form.mileage} onChange={change} />
+            <input
+              name="brand"
+              placeholder="Marque"
+              value={form.brand}
+              onChange={change}
+              required
+            />
+            <input
+              name="model"
+              placeholder="Modèle"
+              value={form.model}
+              onChange={change}
+              required
+            />
+            <input
+              name="price"
+              placeholder="Prix (€)"
+              value={form.price}
+              onChange={change}
+              required
+            />
+            <input
+              name="mileage"
+              placeholder="Kilométrage (km)"
+              value={form.mileage}
+              onChange={change}
+            />
 
             <input
               type="file"
@@ -126,18 +148,18 @@ export default function CreateListingAdmin() {
           </div>
 
           <Button variant="success" type="submit">
-            Сохранить
+            Enregistrer
           </Button>
         </form>
       </div>
 
-      {/* ===== МАССОВАЯ ===== */}
+      {/* ===== IMPORTATION EN MASSE ===== */}
       <div className="admin-card">
-        <h2>📦 Массовая загрузка (JSON)</h2>
+        <h2>📦 Importation en masse (JSON)</h2>
 
         <div className="upload-box">
           <input type="file" accept=".json" onChange={handleFileUpload} />
-          <p>Загрузите JSON-файл со списком авто</p>
+          <p>Téléchargez un fichier JSON contenant la liste des véhicules</p>
         </div>
       </div>
     </div>

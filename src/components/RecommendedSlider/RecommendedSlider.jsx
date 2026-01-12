@@ -36,7 +36,7 @@ export default function RecommendedSlider() {
         setCars(data.items || []);
       })
       .catch(err => {
-        console.error("Ошибка загрузки рекомендаций", err);
+        console.error("une erreur est survenue ", err);
       })
       .finally(() => setLoading(false));
   }, []);
@@ -66,7 +66,7 @@ export default function RecommendedSlider() {
 
   return (
     <div className="recommended-slider">
-      <h2>Рекомендуемое авто</h2>
+      <h2>Voiture Populaire </h2>
 
       <div className="slider-container">
         <button className="nav prev" onClick={prevSlide}>

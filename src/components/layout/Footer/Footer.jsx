@@ -5,34 +5,34 @@ export default function Footer() {
   return (
     <footer className="footer">
       <div className="footer__container">
-        {/* BRAND */}
+        {/* MARQUE */}
         <div className="footer__brand">
           <h3>CarPortal</h3>
           <p>
-            Премиальная платформа автомобильных объявлений.
-            Надёжно. Современно. Удобно.
+            Plateforme premium d’annonces automobiles.
+            Fiable. Moderne. Pratique.
           </p>
         </div>
 
-        {/* NAV */}
+        {/* NAVIGATION */}
         <div className="footer__column">
-          <h4>Навигация</h4>
-          <a href="/">Главная</a>
-          <a href="/listings">Объявления</a>
-          <a href="/brands">Каталог брендов</a>
+          <h4>Navigation</h4>
+          <a href="/">Accueil</a>
+          <a href="/listings">Annonces</a>
+          <a href="/brands">Catalogue des marques</a>
         </div>
 
-        {/* SERVICE */}
+        {/* SERVICES */}
         <div className="footer__column">
-          <h4>Сервис</h4>
-          <a href="/auth">Вход</a>
-          <a href="/profile">Профиль</a>
-          <a href="/">Поддержка</a>
+          <h4>Services</h4>
+          <a href="/auth">Connexion</a>
+          <a href="/profile">Profil</a>
+          <a href="/">Support</a>
         </div>
 
         {/* CONTACT */}
         <div className="footer__column">
-          <h4>Контакты</h4>
+          <h4>Contact</h4>
           <a href="mailto:support@carportal.com">
             support@carportal.com
           </a>
@@ -44,12 +44,12 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* BOTTOM */}
+      {/* BAS DE PAGE */}
       <div className="footer__bottom">
         <span>© 2025 CarPortal</span>
         <div className="footer__legal">
-          <a href="/">Privacy</a>
-          <a href="/">Terms</a>
+          <a href="/">Confidentialité</a>
+          <a href="/">Conditions</a>
         </div>
       </div>
     </footer>

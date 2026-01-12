@@ -31,7 +31,7 @@ export default function AdminTable({
               colSpan={columns.length + (renderActions ? 1 : 0)}
               style={{ textAlign: "center", padding: "16px 0", color: "#9ca3af" }}
             >
-              Нет данных для отображения
+              Aucune Informations trouvées
             </td>
           </tr>
         )}

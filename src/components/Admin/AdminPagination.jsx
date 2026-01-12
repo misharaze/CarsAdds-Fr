@@ -41,7 +41,7 @@ export default function AdminPagination({ page, pages, onChange, total }) {
     <div className="admin-pagination">
       {typeof total === "number" && (
         <div className="admin-pagination__info">
-          Всего: <span>{total}</span>
+          Quantité: <span>{total}</span>
         </div>
       )}
 

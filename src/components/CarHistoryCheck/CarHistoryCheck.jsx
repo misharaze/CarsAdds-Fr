@@ -9,16 +9,16 @@ export default function CarHistoryCheck({ vin }) {
     setLoading(true);
     setResult(null);
     try {
-      // Здесь будет вызов реального API проверки истории авто по VIN
-      // Пример с mock-данными:
-      await new Promise(res => setTimeout(res, 1000)); // эмуляция запроса
+      // Ici sera appelé un vrai API de vérification de l'historique du véhicule par VIN
+      // Exemple avec des données simulées :
+      await new Promise(res => setTimeout(res, 1000)); // simulation de requête
       setResult({
-        mileageCheck: "Пробег проверен: 74 000 км",
-        accidents: "ДТП не обнаружено",
-        serviceHistory: "Сервисная история доступна"
+        mileageCheck: "Kilométrage vérifié : 74 000 km",
+        accidents: "Aucun accident détecté",
+        serviceHistory: "Historique d’entretien disponible"
       });
     } catch (err) {
-      setResult({ error: "Ошибка при проверке истории" });
+      setResult({ error: "Erreur lors de la vérification de l’historique" });
     } finally {
       setLoading(false);
     }
@@ -27,7 +27,7 @@ export default function CarHistoryCheck({ vin }) {
   return (
     <div className="car-history-check">
       <button onClick={checkHistory} disabled={loading}>
-        {loading ? "Проверка..." : "Проверить историю авто"}
+        {loading ? "Vérification..." : "Vérifier l’historique du véhicule"}
       </button>
 
       {result && (

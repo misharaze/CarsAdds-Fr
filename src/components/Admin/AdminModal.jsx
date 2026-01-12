@@ -7,9 +7,9 @@ export default function AdminModal({
   description,
   onClose,
   onConfirm,
-  confirmText = "Подтвердить",
-  cancelText = "Отмена",
-  type = "info"
+  confirmText = "Confirmer",
+  cancelText = "Annuler",
+  type = "informations"
 }) {
   useEffect(() => {
     if (!open) return;

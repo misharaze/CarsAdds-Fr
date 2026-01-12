@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import "../../pages/CreateListingPage/CreateListingPage.scss"
+import "../../pages/CreateListingPage/CreateListingPage.scss";
 import Button from "../../components/ui/Button/Button";
+
 export default function StepExterior({ next, prev, form, update }) {
   const [local, setLocal] = useState(form);
 
@@ -15,15 +16,32 @@ export default function StepExterior({ next, prev, form, update }) {
 
   return (
     <div className="step-card">
-      <h2 className="title">Внешний вид</h2>
+      <h2 className="title">Extérieur</h2>
 
-      <input name="color" placeholder="Цвет" value={local.color} onChange={change} />
-      <input name="condition" placeholder="Состояние" value={local.condition} onChange={change} />
-      <input name="vin" placeholder="VIN номер" value={local.vin} onChange={change} />
+      <input
+        name="color"
+        placeholder="Couleur"
+        value={local.color}
+        onChange={change}
+      />
+      <input
+        name="condition"
+        placeholder="État"
+        value={local.condition}
+        onChange={change}
+      />
+      <input
+        name="vin"
+        placeholder="Numéro VIN"
+        value={local.vin}
+        onChange={change}
+      />
 
       <div className="nav-buttons">
-        <Button onClick={prev}>← Назад</Button>
-        <Button onClick={goNext} className="next-btn">Продолжить →</Button>
+        <Button onClick={prev}>← Retour</Button>
+        <Button onClick={goNext} className="next-btn">
+          Continuer →
+        </Button>
       </div>
     </div>
   );

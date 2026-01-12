@@ -29,7 +29,7 @@ export default class NotificationStore {
       });
 
     } catch (e) {
-      console.error("Ошибка загрузки уведомлений:", e);
+      console.error("Erreur lors de la publication:", e);
     }
   }
 

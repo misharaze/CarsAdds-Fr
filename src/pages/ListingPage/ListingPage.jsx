@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import Card from "../../components/Card/Card.jsx";
 import "./ListingPage.scss";
-import "../../style/Typography.scss"
+import "../../style/Typography.scss";
 import { API_URL } from "../../config/api.js";
 
 function SkeletonCard() {
@@ -39,7 +39,7 @@ export default function ListingPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
 
-  // избранное (локально + localStorage)
+  // favoris (local + localStorage)
   const [favorites, setFavorites] = useState(() => {
     const saved = localStorage.getItem("favorites");
     return saved ? JSON.parse(saved) : [];
@@ -49,26 +49,25 @@ export default function ListingPage() {
 
   const toggleFavorite = async (id) => {
     const token = localStorage.getItem("token");
-    if (!token) return alert("Войдите в аккаунт");
-  
+    if (!token) return alert("Connectez-vous à votre compte");
+
     await fetch(`${API_URL}/api/favorites/${id}`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` }
     });
-  
+
     setFavorites((prev) =>
       prev.includes(id)
         ? prev.filter(x => x !== id)
         : [...prev, id]
     );
   };
-  
+
   const cleanFilters = Object.fromEntries(
     Object.entries(filters).filter(([_, v]) => v !== "")
   );
 
-
-  // ✅ ЗАГРУЗКА С СЕРВЕРА
+  // ✅ CHARGEMENT DEPUIS LE SERVEUR
   useEffect(() => {
     const params = new URLSearchParams({
       page,
@@ -84,7 +83,9 @@ export default function ListingPage() {
         setCars(data.items || []);
         setTotalPages(data.pages || 1);
       })
-      .catch((err) => console.error("Ошибка загрузки:", err))
+      .catch((err) =>
+        console.error("Erreur de chargement :", err)
+      )
       .finally(() => setLoading(false));
   }, [filters, page]);
 
@@ -109,14 +110,17 @@ export default function ListingPage() {
 
   const isTopListing = (car) => {
     if (car.isTop != null) return car.isTop;
-    // простая эвристика: дорогие или маленький пробег
-    return (car.price && car.price > 40000) || (car.mileage && car.mileage < 50000);
+    // heuristique simple : prix élevé ou faible kilométrage
+    return (
+      (car.price && car.price > 40000) ||
+      (car.mileage && car.mileage < 50000)
+    );
   };
 
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) return;
-  
+
     fetch(`${API_URL}/api/favorites`, {
       headers: { Authorization: `Bearer ${token}` }
     })
@@ -129,10 +133,13 @@ export default function ListingPage() {
 
   return (
     <div className="listings-page">
-      <h1 className="listings__title">Объявления</h1>
+      <h1 className="listings__title">Annonces</h1>
 
-      <button className="filters-toggle" onClick={() => setShowFilters((p) => !p)}>
-        {showFilters ? "Скрыть фильтры" : "Показать фильтры"}
+      <button
+        className="filters-toggle"
+        onClick={() => setShowFilters((p) => !p)}
+      >
+        {showFilters ? "Masquer les filtres" : "Afficher les filtres"}
       </button>
 
       <div
@@ -140,18 +147,18 @@ export default function ListingPage() {
           showFilters ? "show-filters" : ""
         }`}
       >
-        {/* ✅ ФИЛЬТРЫ */}
+        {/* ✅ FILTRES */}
         <aside className="filters">
-          <h3>Фильтры</h3>
+          <h3>Filtres</h3>
           <input
             name="brand"
-            placeholder="Марка"
+            placeholder="Marque"
             value={filters.brand}
             onChange={handleChange}
           />
           <input
             name="model"
-            placeholder="Модель"
+            placeholder="Modèle"
             value={filters.model}
             onChange={handleChange}
           />
@@ -159,14 +166,14 @@ export default function ListingPage() {
           <input
             type="number"
             name="minPrice"
-            placeholder="Мин. цена"
+            placeholder="Prix min."
             value={filters.minPrice}
             onChange={handleChange}
           />
           <input
             type="number"
             name="maxPrice"
-            placeholder="Макс. цена"
+            placeholder="Prix max."
             value={filters.maxPrice}
             onChange={handleChange}
           />
@@ -174,14 +181,14 @@ export default function ListingPage() {
           <input
             type="number"
             name="minMileage"
-            placeholder="Мин. пробег"
+            placeholder="Kilométrage min."
             value={filters.minMileage}
             onChange={handleChange}
           />
           <input
             type="number"
             name="maxMileage"
-            placeholder="Макс. пробег"
+            placeholder="Kilométrage max."
             value={filters.maxMileage}
             onChange={handleChange}
           />
@@ -191,13 +198,13 @@ export default function ListingPage() {
             value={filters.condition}
             onChange={handleChange}
           >
-            <option value="">Состояние</option>
-            <option value="new">Новый</option>
-            <option value="used">Б/у</option>
+            <option value="">État</option>
+            <option value="new">Neuf</option>
+            <option value="used">Occasion</option>
           </select>
         </aside>
 
-        {/* ✅ КАРТОЧКИ / SKELETON */}
+        {/* ✅ CARTES / SKELETON */}
         <div className="listings__grid">
           {loading
             ? Array.from({ length: perPage }).map((_, i) => (
@@ -211,16 +218,21 @@ export default function ListingPage() {
                   isNew={isNewListing(car)}
                   isTop={car.isTop}
                   isFavorite={favorites.includes(car.id)}
-                  onToggleFavorite={() => toggleFavorite(car.id)}
+                  onToggleFavorite={() =>
+                    toggleFavorite(car.id)
+                  }
                 />
               ))}
         </div>
       </div>
 
-      {/* ✅ ПАГИНАЦИЯ С СЕРВЕРА */}
+      {/* ✅ PAGINATION */}
       {!loading && totalPages > 1 && (
         <div className="pagination">
-          <button onClick={() => goToPage(page - 1)} disabled={page === 1}>
+          <button
+            onClick={() => goToPage(page - 1)}
+            disabled={page === 1}
+          >
             ‹
           </button>
 

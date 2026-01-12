@@ -19,9 +19,9 @@ export default function InboxPage() {
 
   return (
     <div className="inbox">
-      <h1>Сообщения</h1>
+      <h1>Messages</h1>
 {conversations.length === 0 && (
-  <p className="empty">Пока нет диалогов</p>
+  <p className="empty">Aucun dialogue</p>
 )}
 
 {conversations.map(c => (
@@ -31,11 +31,11 @@ export default function InboxPage() {
     className={`chat-row ${c.unreadCount > 0 ? "unread" : ""}`}
   >
     <div className="chat-row__title">
-      {c.otherUser?.name || "Пользователь"}
+      {c.otherUser?.name || "Utilisateurs"}
     </div>
 
     <div className="chat-row__last">
-      {c.lastMessage || "Нет сообщений"}
+      {c.lastMessage || "aucun message"}
     </div>
 
     {c.unreadCount > 0 && (

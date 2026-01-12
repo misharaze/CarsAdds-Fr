@@ -20,18 +20,24 @@ const Card = ({
 }) => {
   return (
     <div className="card">
-      {/* Бейджи */}
+      {/* Badges */}
       {(isNew || isTop) && (
         <div className="card__badges">
-          {isNew && <span className="card__badge card__badge--new">Новинка</span>}
-          {isTop && <span className="card__badge card__badge--top">ТОП</span>}
+          {isNew && (
+            <span className="card__badge card__badge--new">Nouveau</span>
+          )}
+          {isTop && (
+            <span className="card__badge card__badge--top">TOP</span>
+          )}
         </div>
       )}
 
-      {/* Кнопка лайка */}
+      {/* Bouton favori */}
       <button
         type="button"
-        className={`card__favorite ${isFavorite ? "card__favorite--active" : ""}`}
+        className={`card__favorite ${
+          isFavorite ? "card__favorite--active" : ""
+        }`}
         onClick={(e) => {
           e.stopPropagation();
           e.preventDefault();
@@ -48,7 +54,7 @@ const Card = ({
       <div className="card__body">
         <h3 className="card__title">{title}</h3>
 
-        {/* Иконки характеристик */}
+        {/* Caractéristiques */}
         <div className="card__specs">
           {year && (
             <div className="card__spec">
@@ -60,7 +66,7 @@ const Card = ({
           {mileage && (
             <div className="card__spec">
               <span className="card__spec-icon">🛣</span>
-              <span>{mileage} км</span>
+              <span>{mileage} km</span>
             </div>
           )}
 
@@ -88,12 +94,13 @@ const Card = ({
 
         <div className="card__bottom">
           <p className="card__price">{price} €</p>
+
           {id ? (
             <Link to={`/listings/${id}`} className="card__button">
-              Подробнее
+              Voir les détails
             </Link>
           ) : (
-            <button className="card__button">Подробнее</button>
+            <button className="card__button">Voir les détails</button>
           )}
         </div>
       </div>

@@ -13,7 +13,7 @@ export default function MessageInput({ onSend }) {
   return (
     <div className="message-input">
       <textarea
-        placeholder="Напишите сообщение..."
+        placeholder="Ecrivez votre message..."
         value={text}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => {

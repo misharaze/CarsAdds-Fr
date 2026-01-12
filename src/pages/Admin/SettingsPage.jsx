@@ -50,85 +50,105 @@ export default function AdminSettingsPage() {
       body: JSON.stringify(settings)
     });
 
-    toast.success("Настройки сохранены");
+    toast.success("Paramètres enregistrés");
   };
 
-  if (loading) return <div className="admin-settings">Загрузка...</div>;
+  if (loading)
+    return (
+      <div className="admin-settings">
+        Chargement…
+      </div>
+    );
 
   return (
     <div className="admin-settings fade-in">
-      <form className="admin-settings__content" onSubmit={handleSave}>
-
+      <form
+        className="admin-settings__content"
+        onSubmit={handleSave}
+      >
         <section>
-          <h2>Режим работы</h2>
+          <h2>Mode de fonctionnement</h2>
 
           <SettingToggle
-            title="Техническое обслуживание"
-            desc="Сайт временно недоступен"
+            title="Maintenance technique"
+            desc="Le site est temporairement indisponible"
             value={settings.maintenance}
             onChange={v => update("maintenance", v)}
           />
 
           <SettingToggle
-            title="Регистрация"
-            desc="Разрешить регистрацию пользователей"
+            title="Inscription"
+            desc="Autoriser l’inscription des utilisateurs"
             value={settings.allowRegistration}
             onChange={v => update("allowRegistration", v)}
           />
         </section>
 
         <section>
-          <h2>Уведомления</h2>
+          <h2>Notifications</h2>
 
           <SettingToggle
-            title="Email уведомления"
-            desc="Отправка писем администраторам"
+            title="Notifications par email"
+            desc="Envoi d’e-mails aux administrateurs"
             value={settings.emailNotifications}
             onChange={v => update("emailNotifications", v)}
           />
 
           <div className="settings-row">
             <div className="settings-row__text">
-              <h4>Уровень логов</h4>
+              <h4>Niveau de journalisation</h4>
             </div>
 
             <select
               value={settings.logLevel}
-              onChange={e => update("logLevel", e.target.value)}
+              onChange={e =>
+                update("logLevel", e.target.value)
+              }
             >
-              <option value="error">Ошибки</option>
-              <option value="warn">Предупреждения</option>
-              <option value="info">Информация</option>
+              <option value="error">Erreurs</option>
+              <option value="warn">Avertissements</option>
+              <option value="info">Informations</option>
               <option value="debug">Debug</option>
             </select>
           </div>
         </section>
 
         <section>
-          <h2>Тема</h2>
+          <h2>Thème</h2>
 
           <div className="settings-row__options">
             <button
               type="button"
-              className={`theme-btn ${settings.theme === "dark" ? "theme-btn--active" : ""}`}
+              className={`theme-btn ${
+                settings.theme === "dark"
+                  ? "theme-btn--active"
+                  : ""
+              }`}
               onClick={() => changeTheme("dark")}
             >
-              Dark
+              Sombre
             </button>
 
             <button
               type="button"
-              className={`theme-btn ${settings.theme === "light" ? "theme-btn--active" : ""}`}
+              className={`theme-btn ${
+                settings.theme === "light"
+                  ? "theme-btn--active"
+                  : ""
+              }`}
               onClick={() => changeTheme("light")}
             >
-              Light
+              Clair
             </button>
           </div>
         </section>
 
         <div className="admin-settings__actions">
-          <button type="submit" className="admin-settings__btn">
-            Сохранить настройки
+          <button
+            type="submit"
+            className="admin-settings__btn"
+          >
+            Enregistrer les paramètres
           </button>
         </div>
       </form>

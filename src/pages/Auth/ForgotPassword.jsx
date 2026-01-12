@@ -14,12 +14,12 @@ export default function ForgotPasswordPage() {
       body: JSON.stringify({ email })
     });
 
-    toast.success("Если email существует — письмо отправлено");
+    toast.success("Si l'eamil est correct, Vous allez recevoir un mail");
   };
 
   return (
     <div className="auth__card">
-      <h2>Восстановление пароля</h2>
+      <h2>Modifier le mot de passe </h2>
 
       <form onSubmit={submit}>
         <input
@@ -29,7 +29,7 @@ export default function ForgotPasswordPage() {
           onChange={e => setEmail(e.target.value)}
           required
         />
-        <button>Отправить ссылку</button>
+        <button>Envoyer un lien de réinitialisation </button>
       </form>
     </div>
   );

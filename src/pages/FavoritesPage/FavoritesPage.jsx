@@ -3,7 +3,6 @@ import Card from "../../components/Card/Card";
 import "./FavoritesPage.scss";
 import { API_URL } from "../../config/api";
 
-
 export default function FavoritesPage() {
   const [items, setItems] = useState([]);
 
@@ -21,13 +20,13 @@ export default function FavoritesPage() {
   return (
     <section className="favorites">
       <header className="favorites__header">
-        <h1>Избранные автомобили</h1>
-        <p>Автомобили, которые вы добавили в избранное</p>
+        <h1>Véhicules favoris</h1>
+        <p>Les véhicules que vous avez ajoutés à vos favoris</p>
       </header>
 
       {items.length === 0 && (
         <div className="favorites__empty">
-          <p>Пока здесь пусто</p>
+          <p>Il n’y a encore rien ici</p>
         </div>
       )}
 
@@ -44,7 +43,7 @@ export default function FavoritesPage() {
             fuelType={f.Listing.fuelType}
             gearbox={f.Listing.gearbox}
             drive={f.Listing.drive}
-            compact // 👈 важный флаг
+            compact // 👈 indicateur important
           />
         ))}
       </div>

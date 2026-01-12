@@ -23,10 +23,10 @@ export default function DashboardPage() {
       <h1>Дашборд</h1>
 
       <div className="admin-dashboard__grid">
-        <AdminCard title="Пользователи" value={stats.totalUsers} />
-        <AdminCard title="Объявления" value={stats.totalListings} />
-        <AdminCard title="Активные" value={stats.activeListings} />
-        <AdminCard title="На модерации" value={stats.pendingListings} />
+        <AdminCard title="Utilisateurs" value={stats.totalUsers} />
+        <AdminCard title="Annonces" value={stats.totalListings} />
+        <AdminCard title="Actif" value={stats.activeListings} />
+        <AdminCard title="En cours d'approbation" value={stats.pendingListings} />
       </div>
     </>
   );

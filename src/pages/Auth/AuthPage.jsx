@@ -20,56 +20,62 @@ export default function AuthPage() {
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
+
   const submit = async (e) => {
     e.preventDefault();
-  
-    // 🔐 FORGOT PASSWORD
+
+    // 🔐 MOT DE PASSE OUBLIÉ
     if (mode === "forgot") {
       const res = await fetch(`${API_URL}/api/auth/forgot-password`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: form.email })
       });
-  
+
       if (res.ok) {
-        toast.success("📩 Если email существует — письмо отправлено");
+        toast.success(
+          "📩 Si l’email existe, un message a été envoyé"
+        );
         setMode("login");
       } else {
-        toast.error("Ошибка отправки");
+        toast.error("Erreur lors de l’envoi");
       }
       return;
     }
-  
-    // 🔐 LOGIN / REGISTER
+
+    // 🔐 CONNEXION / INSCRIPTION
     const url =
       mode === "login"
         ? `${API_URL}/api/auth/login`
         : `${API_URL}/api/auth/register`;
-  
+
     try {
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form)
       });
-  
+
       const data = await res.json();
-  
+
       if (!res.ok) {
-        toast.error(data.error || "Ошибка");
+        toast.error(data.error || "Erreur");
         return;
       }
-  
+
       localStorage.setItem("token", data.token);
-  
-      const profileRes = await fetch(`${API_URL}/api/user/profile`, {
-        headers: {
-          Authorization: `Bearer ${data.token}`
+
+      const profileRes = await fetch(
+        `${API_URL}/api/user/profile`,
+        {
+          headers: {
+            Authorization: `Bearer ${data.token}`
+          }
         }
-      });
-  
+      );
+
       const profile = await profileRes.json();
-      
+
       console.log("PROFILE FROM SERVER:", profile);
 
       user.login({
@@ -78,129 +84,120 @@ export default function AuthPage() {
         role: profile.user.role,
         avatar: profile.user.avatar
       });
-  
-      toast.success("✅ Успешный вход!");
+
+      toast.success("✅ Connexion réussie !");
       localStorage.setItem("token", data.token);
       navigate("/");
-      
-  
     } catch (e) {
-      toast.error("Сервер недоступен");
+      toast.error("Serveur indisponible");
     }
   };
-  
- 
 
   return (
-  
-      <div className="auth-split">
-        {/* LEFT — VISUAL */}
-        <div className="auth-split__visual">
-          <div className="auth-visual__content">
-            <h1>CarPortal</h1>
-            <p>
-              Премиальная платформа объявлений.
-              <br />
-              Надёжно. Быстро. Современно.
-            </p>
-          </div>
+    <div className="auth-split">
+      {/* LEFT — VISUEL */}
+      <div className="auth-split__visual">
+        <div className="auth-visual__content">
+          <h1>CarPortal</h1>
+          <p>
+            Plateforme premium d’annonces.
+            <br />
+            Fiable. Rapide. Moderne.
+          </p>
         </div>
-    
-        {/* RIGHT — FORM */}
-        <div className="auth-split__form">
-          <div className="auth__card">
-           
+      </div>
+
+      {/* RIGHT — FORMULAIRE */}
+      <div className="auth-split__form">
+        <div className="auth__card">
           <div className="auth__tabs">
-  <button
-    className={mode === "login" ? "active" : ""}
-    onClick={() => setMode("login")}
-  >
-    Вход
-  </button>
+            <button
+              className={mode === "login" ? "active" : ""}
+              onClick={() => setMode("login")}
+            >
+              Connexion
+            </button>
 
-  <button
-    className={mode === "register" ? "active" : ""}
-    onClick={() => setMode("register")}
-  >
-    Регистрация
-  </button>
+            <button
+              className={mode === "register" ? "active" : ""}
+              onClick={() => setMode("register")}
+            >
+              Inscription
+            </button>
 
-  <span
-    className={`auth__tabs-indicator ${
-      mode === "register" ? "right" : "left"
-    }`}
-  />
-</div>
+            <span
+              className={`auth__tabs-indicator ${
+                mode === "register" ? "right" : "left"
+              }`}
+            />
+          </div>
 
+          <form className="auth__form" onSubmit={submit}>
+            <h2>
+              {mode === "login" && "Bienvenue"}
+              {mode === "register" && "Créer un compte"}
+              {mode === "forgot" &&
+                "Récupération du mot de passe"}
+            </h2>
 
-
-    
-            <form className="auth__form" onSubmit={submit}>
-              <h2>
-                {mode === "login" && "Добро пожаловать"}
-                {mode === "register" && "Создать аккаунт"}
-                {mode === "forgot" && "Восстановление пароля"}
-              </h2>
-    
-              {mode === "register" && (
-                <input
-                  name="name"
-                  placeholder="Имя"
-                  value={form.name}
-                  onChange={handleChange}
-                  required
-                />
-              )}
-    
+            {mode === "register" && (
               <input
-                name="email"
-                type="email"
-                placeholder="Email"
-                value={form.email}
+                name="name"
+                placeholder="Nom"
+                value={form.name}
                 onChange={handleChange}
                 required
               />
-    
-              {mode !== "forgot" && (
-                <input
-                  name="password"
-                  type="password"
-                  placeholder="Пароль"
-                  value={form.password}
-                  onChange={handleChange}
-                  required
-                />
-              )}
-    
-              {mode === "login" && (
-                <button
-                  type="button"
-                  className="auth__forgot"
-                  onClick={() => setMode("forgot")}
-                >
-                  Забыли пароль?
-                </button>
-              )}
-    
-              <button type="submit" className="auth__btn">
-                {mode === "login" && "Войти"}
-                {mode === "register" && "Зарегистрироваться"}
-                {mode === "forgot" && "Отправить ссылку"}
+            )}
+
+            <input
+              name="email"
+              type="email"
+              placeholder="Email"
+              value={form.email}
+              onChange={handleChange}
+              required
+            />
+
+            {mode !== "forgot" && (
+              <input
+                name="password"
+                type="password"
+                placeholder="Mot de passe"
+                value={form.password}
+                onChange={handleChange}
+                required
+              />
+            )}
+
+            {mode === "login" && (
+              <button
+                type="button"
+                className="auth__forgot"
+                onClick={() => setMode("forgot")}
+              >
+                Mot de passe oublié ?
               </button>
-    
-              {mode === "forgot" && (
-                <Button
-                  type="button"
-                  className="auth__back"
-                  onClick={() => setMode("login")}
-                >
-                  ← Назад ко входу
-                </Button>
-              )}
-            </form>
-          </div>
+            )}
+
+            <button type="submit" className="auth__btn">
+              {mode === "login" && "Se connecter"}
+              {mode === "register" && "S’inscrire"}
+              {mode === "forgot" && "Envoyer le lien"}
+            </button>
+
+            {mode === "forgot" && (
+              <Button
+                type="button"
+                className="auth__back"
+                onClick={() => setMode("login")}
+              >
+                ← Retour à la connexion
+              </Button>
+            )}
+          </form>
         </div>
       </div>
-    );
-    
+    </div>
+  );
 }

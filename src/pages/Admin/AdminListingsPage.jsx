@@ -9,7 +9,7 @@ export default function AdminListingsPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const [search, setSearch] = useState("");
 
-  // 👇 единая модалка
+  // 👇 modal unique
   const [modal, setModal] = useState(null);
 
   const token = localStorage.getItem("token");
@@ -34,7 +34,7 @@ export default function AdminListingsPage() {
     load();
   }, []);
 
-  // ✅ подтверждение смены статуса
+  // ✅ confirmation du changement de statut
   const confirmStatus = async () => {
     if (!modal) return;
 
@@ -54,7 +54,7 @@ export default function AdminListingsPage() {
     load();
   };
 
-  // ✅ удаление
+  // ✅ suppression
   const confirmDelete = async () => {
     if (!modal) return;
 
@@ -72,37 +72,40 @@ export default function AdminListingsPage() {
 
   return (
     <div className="admin-listings">
-      <h1>Объявления</h1>
+      <h1>Annonces</h1>
 
-      {/* ФИЛЬТРЫ */}
+      {/* FILTRES */}
       <div className="admin-listings__filters">
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-          <option value="">Все статусы</option>
-          <option value="pending">На модерации</option>
-          <option value="approved">Одобренные</option>
-          <option value="rejected">Отклонённые</option>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+        >
+          <option value="">Tous les statuts</option>
+          <option value="pending">En modération</option>
+          <option value="approved">Approuvées</option>
+          <option value="rejected">Rejetées</option>
         </select>
 
         <input
-          placeholder="Поиск по марке / модели"
+          placeholder="Recherche par marque / modèle"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
 
-        <Button onClick={load}>Применить</Button>
+        <Button onClick={load}>Appliquer</Button>
       </div>
 
-      {/* ТАБЛИЦА */}
+      {/* TABLEAU */}
       <table className="admin-table">
         <thead>
           <tr>
             <th>ID</th>
-            <th>Фото</th>
-            <th>Марка / Модель</th>
-            <th>Цена</th>
-            <th>Статус</th>
-            <th>Пользователь</th>
-            <th>Действия</th>
+            <th>Photo</th>
+            <th>Marque / Modèle</th>
+            <th>Prix</th>
+            <th>Statut</th>
+            <th>Utilisateur</th>
+            <th>Actions</th>
           </tr>
         </thead>
 
@@ -116,12 +119,18 @@ export default function AdminListingsPage() {
                   <img
                     src={l.image}
                     alt=""
-                    style={{ width: 80, height: 50, objectFit: "cover" }}
+                    style={{
+                      width: 80,
+                      height: 50,
+                      objectFit: "cover"
+                    }}
                   />
                 )}
               </td>
 
-              <td>{l.brand} {l.model}</td>
+              <td>
+                {l.brand} {l.model}
+              </td>
               <td>{l.price} €</td>
               <td>{l.status}</td>
               <td>{l.User?.email}</td>
@@ -130,24 +139,30 @@ export default function AdminListingsPage() {
                 <Button
                   success
                   disabled={l.status === "approved"}
-                  onClick={() => setModal({ type: "approved", id: l.id })}
+                  onClick={() =>
+                    setModal({ type: "approved", id: l.id })
+                  }
                 >
-                  Одобрить
+                  Approuver
                 </Button>
 
                 <Button
                   danger
                   disabled={l.status === "rejected"}
-                  onClick={() => setModal({ type: "rejected", id: l.id })}
+                  onClick={() =>
+                    setModal({ type: "rejected", id: l.id })
+                  }
                 >
-                  Отклонить
+                  Rejeter
                 </Button>
 
                 <Button
                   variant="danger"
-                  onClick={() => setModal({ type: "delete", id: l.id })}
+                  onClick={() =>
+                    setModal({ type: "delete", id: l.id })
+                  }
                 >
-                  Удалить
+                  Supprimer
                 </Button>
               </td>
             </tr>
@@ -160,34 +175,40 @@ export default function AdminListingsPage() {
         open={!!modal}
         title={
           modal?.type === "delete"
-            ? "Удалить объявление?"
+            ? "Supprimer l’annonce ?"
             : modal?.type === "approved"
-            ? "Одобрить объявление?"
-            : "Отклонить объявление?"
+            ? "Approuver l’annonce ?"
+            : "Rejeter l’annonce ?"
         }
         onClose={() => setModal(null)}
       >
         {modal?.type === "delete" && (
           <>
-            <p>Это действие нельзя отменить.</p>
+            <p>Cette action est irréversible.</p>
             <Button danger onClick={confirmDelete}>
-              Да, удалить
+              Oui, supprimer
             </Button>
           </>
         )}
 
         {modal?.type === "approved" && (
           <>
-            <p>Объявление станет доступно всем пользователям.</p>
-            <Button onClick={confirmStatus}>Подтвердить</Button>
+            <p>
+              L’annonce sera visible par tous les utilisateurs.
+            </p>
+            <Button onClick={confirmStatus}>
+              Confirmer
+            </Button>
           </>
         )}
 
         {modal?.type === "rejected" && (
           <>
-            <p>Объявление будет отклонено и скрыто.</p>
+            <p>
+              L’annonce sera rejetée et masquée.
+            </p>
             <Button danger onClick={confirmStatus}>
-              Отклонить
+              Rejeter
             </Button>
           </>
         )}

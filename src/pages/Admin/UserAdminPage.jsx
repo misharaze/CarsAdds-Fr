@@ -9,101 +9,99 @@ export default function AdminUsersPage() {
   const [confirm, setConfirm] = useState(null);
   const token = localStorage.getItem("token");
 
+  const load = async () => {
+    try {
+      if (!token) {
+        console.warn("Aucun token");
+        setUsers([]);
+        return;
+      }
 
-const load = async () => {
-  try {
-    if (!token) {
-      console.warn("Нет токена");
+      const res = await fetch(`${API_URL}/api/admin/users`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      if (!res.ok) {
+        throw new Error("Erreur lors du chargement des utilisateurs");
+      }
+
+      const data = await res.json();
+
+      console.log("RÉPONSE COMPLÈTE :", data);
+
+      // setUsers(Array.isArray(data) ? data : []);
+      setUsers(Array.isArray(data.items) ? data.items : []);
+    } catch (err) {
+      console.error(err);
       setUsers([]);
-      return;
     }
-
-    const res = await fetch(`${API_URL}/api/admin/users`, {
-      headers: { Authorization: `Bearer ${token}` }
-    });
-
-    if (!res.ok) {
-      throw new Error("Ошибка загрузки пользователей");
-    }
-
-    const data = await res.json();
-
-    console.log("FULL RESPONSE:", data);
- 
-  //setUsers(Array.isArray(data) ? data : []);//если добавить items переклинить список исчезнет потому что будем получать массив
-  setUsers(Array.isArray(data.items) ? data.items : []);
-} catch (err) {
-    console.error(err);
-    setUsers([]);
-  }
-};
+  };
 
   useEffect(() => {
     load();
   }, []);
 
   const remove = async () => {
-    await fetch(
-      `${API_URL}/api/admin/users/${confirm.id}`,
-      {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` }
-      }
-    );
+    await fetch(`${API_URL}/api/admin/users/${confirm.id}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` }
+    });
     setConfirm(null);
     load();
   };
 
   return (
     <>
-      <h1>Пользователи</h1>
+      <h1>Utilisateurs</h1>
+
       <table className="admin-table">
-  <thead>
-    <tr>
-      <th>ID</th>
-      <th>Email</th>
-      <th>Роль</th>
-      <th>Статус</th>
-      <th />
-    </tr>
-  </thead>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Email</th>
+            <th>Rôle</th>
+            <th>Statut</th>
+            <th />
+          </tr>
+        </thead>
 
-  <tbody>
-    {users.map((u) => (
-      <tr key={u.id}>
-        <td>{u.id}</td>
-        <td>{u.email}</td>
-        <td>{u.role}</td>
-        <td>{u.isBanned ? "Заблокирован" : "Активен"}</td>
-        <td>
-          <GlassButton danger onClick={() => setConfirm(u)}>
-            Удалить
-          </GlassButton>
-        </td>
-      </tr>
+        <tbody>
+          {users.map((u) => (
+            <tr key={u.id}>
+              <td>{u.id}</td>
+              <td>{u.email}</td>
+              <td>{u.role}</td>
+              <td>{u.isBanned ? "Bloqué" : "Actif"}</td>
+              <td>
+                <GlassButton danger onClick={() => setConfirm(u)}>
+                  Supprimer
+                </GlassButton>
+              </td>
+            </tr>
+          ))}
 
-    ))}
-
-    {users.length === 0 && (
-      <tr>
-        <td colSpan={5} style={{ textAlign: "center", opacity: 0.6 }}>
-          Пользователи не найдены
-        </td>
-    
-      </tr>
-    )}
-  </tbody>
-</table>
-
-
+          {users.length === 0 && (
+            <tr>
+              <td
+                colSpan={5}
+                style={{ textAlign: "center", opacity: 0.6 }}
+              >
+                Aucun utilisateur trouvé
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
 
       <Modal
         open={!!confirm}
-        title="Подтверждение"
+        title="Confirmation"
         onClose={() => setConfirm(null)}
       >
-        <p>Удалить пользователя {confirm?.email}?</p>
-        <Button danger onClick={remove}>Да, удалить</Button>
+        <p>Supprimer l’utilisateur {confirm?.email} ?</p>
+        <Button danger onClick={remove}>
+          Oui, supprimer
+        </Button>
       </Modal>
     </>
   );

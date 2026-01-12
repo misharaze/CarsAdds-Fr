@@ -7,12 +7,12 @@ import "./AdminSidebar.scss";
       <div className="admin-sidebar__logo">🚗 Admin</div>
 
       <nav>
-        <NavLink to="/admin" end>📊 Дашборд</NavLink>
-        <NavLink to="/admin/listings">📋 Объявления</NavLink>
-        <NavLink to="/admin/users">👥 Пользователи</NavLink>
-         <NavLink to="/admin/create">➕ Создать объявление</NavLink>
-        <NavLink to="/admin/stats">📈 Статистика</NavLink>
-        <NavLink to="/admin/settings">⚙️ Настройки</NavLink>
+        <NavLink to="/admin" end>📊 Dashboard</NavLink>
+        <NavLink to="/admin/listings">📋 Annonces</NavLink>
+        <NavLink to="/admin/users">👥 Utilisateurs</NavLink>
+         <NavLink to="/admin/create">➕ Créer une annonce </NavLink>
+        <NavLink to="/admin/stats">📈 Statistiques</NavLink>
+        <NavLink to="/admin/settings">⚙️ Réglages</NavLink>
       </nav>
     </aside>
   );

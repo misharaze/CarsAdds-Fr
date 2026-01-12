@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { Context } from "../../index";
 import { API_URL } from "../../config/api";
+
 export default function EditProfilePage() {
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
@@ -19,7 +20,7 @@ export default function EditProfilePage() {
     avatar: ""
   });
 
-  // ✅ ЗАГРУЗКА ПРОФИЛЯ
+  // ✅ CHARGEMENT DU PROFIL
   useEffect(() => {
     fetch(`${API_URL}/api/user/profile`, {
       headers: { Authorization: `Bearer ${token}` }
@@ -33,7 +34,7 @@ export default function EditProfilePage() {
     setProfile({ ...profile, [e.target.name]: e.target.value });
   };
 
-  // ✅ СОХРАНЕНИЕ ПРОФИЛЯ (БЕЗ AVATAR)
+  // ✅ SAUVEGARDE DU PROFIL (SANS AVATAR)
   const save = async (e) => {
     e.preventDefault();
 
@@ -55,18 +56,18 @@ export default function EditProfilePage() {
       });
 
       if (!res.ok) {
-        toast.error("Ошибка сохранения");
+        toast.error("Erreur lors de l’enregistrement");
         return;
       }
 
-      toast.success("Профиль обновлён");
+      toast.success("Profil mis à jour");
       navigate("/profile");
     } catch {
-      toast.error("Сервер недоступен");
+      toast.error("Serveur indisponible");
     }
   };
 
-  // ✅ ЗАГРУЗКА АВАТАРА
+  // ✅ TÉLÉVERSEMENT DE L’AVATAR
   const uploadAvatar = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -86,45 +87,67 @@ export default function EditProfilePage() {
       const data = await res.json();
 
       if (!res.ok) {
-        toast.error(data.message || "Ошибка загрузки");
+        toast.error(data.message || "Erreur de téléchargement");
         return;
       }
 
-      // 🔥 МГНОВЕННО ОБНОВЛЯЕМ HEADER
+      // 🔥 MISE À JOUR IMMÉDIATE DU HEADER
       userStore.setAvatar(data.avatar);
 
       setProfile(prev => ({ ...prev, avatar: data.avatar }));
-      toast.success("Аватар обновлён");
+      toast.success("Avatar mis à jour");
     } catch {
-      toast.error("Сервер недоступен");
+      toast.error("Serveur indisponible");
     }
   };
 
   return (
     <div className="edit">
       <div className="edit__card">
-        <h1>Редактирование профиля</h1>
+        <h1>Modification du profil</h1>
 
         <form onSubmit={save}>
-          <label>Имя</label>
-          <input name="name" value={profile.name || ""} onChange={change} />
+          <label>Nom</label>
+          <input
+            name="name"
+            value={profile.name || ""}
+            onChange={change}
+          />
 
           <label>Email</label>
           <input value={profile.email || ""} disabled />
 
-          <label>Телефон</label>
-          <input name="phone" value={profile.phone || ""} onChange={change} />
+          <label>Téléphone</label>
+          <input
+            name="phone"
+            value={profile.phone || ""}
+            onChange={change}
+          />
 
-          <label>Город</label>
-          <input name="city" value={profile.city || ""} onChange={change} />
+          <label>Ville</label>
+          <input
+            name="city"
+            value={profile.city || ""}
+            onChange={change}
+          />
 
-          <label>О себе</label>
-          <textarea name="about" value={profile.about || ""} onChange={change} />
+          <label>À propos</label>
+          <textarea
+            name="about"
+            value={profile.about || ""}
+            onChange={change}
+          />
 
-          <label>Аватар</label>
-          <input type="file" accept="image/*" onChange={uploadAvatar} />
+          <label>Avatar</label>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={uploadAvatar}
+          />
 
-          <button className="edit__save">Сохранить</button>
+          <button className="edit__save">
+            Enregistrer
+          </button>
         </form>
       </div>
     </div>

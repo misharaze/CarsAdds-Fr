@@ -21,7 +21,7 @@ export default function ChatPage() {
   let typingTimeout = useRef(null);
 
   /* =========================
-     ЗАГРУЗКА СОБЕСЕДНИКА
+     CHARGEMENT DE L’INTERLOCUTEUR
   ========================= */
   useEffect(() => {
     const loadHeader = async () => {
@@ -39,7 +39,9 @@ export default function ChatPage() {
           setOtherUser(await res.json());
         }
       } catch (e) {
-        console.error("Ошибка загрузки собеседника");
+        console.error(
+          "Erreur lors du chargement de l’interlocuteur"
+        );
       }
     };
 
@@ -47,7 +49,7 @@ export default function ChatPage() {
   }, [id]);
 
   /* =========================
-     ЗАГРУЗКА СООБЩЕНИЙ
+     CHARGEMENT DES MESSAGES
   ========================= */
   const loadMessages = async () => {
     try {
@@ -58,13 +60,13 @@ export default function ChatPage() {
 
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Ошибка загрузки");
+        setError(data.error || "Erreur de chargement");
         return;
       }
 
       setMessages(data);
     } catch {
-      setError("Сервер недоступен");
+      setError("Serveur indisponible");
     } finally {
       setLoading(false);
     }
@@ -75,14 +77,14 @@ export default function ChatPage() {
   }, [id]);
 
   /* =========================
-     АВТОСКРОЛЛ
+     AUTO-SCROLL
   ========================= */
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, typing]);
 
   /* =========================
-     ОТПРАВКА
+     ENVOI DU MESSAGE
   ========================= */
   const sendMessage = async () => {
     if (!text.trim()) return;
@@ -103,9 +105,9 @@ export default function ChatPage() {
   };
 
   /* =========================
-     TYPING
+     SAISIE (TYPING)
   ========================= */
-  const handleTyping = e => {
+  const handleTyping = (e) => {
     setText(e.target.value);
     setTyping(true);
 
@@ -115,12 +117,16 @@ export default function ChatPage() {
     }, 1200);
   };
 
-  if (loading) return <div className="chat">Загрузка…</div>;
+  if (loading)
+    return <div className="chat">Chargement…</div>;
+
   if (error)
     return (
       <div className="chat chat--error">
         {error}
-        <button onClick={() => navigate("/messages")}>Назад</button>
+        <button onClick={() => navigate("/messages")}>
+          Retour
+        </button>
       </div>
     );
 
@@ -134,13 +140,13 @@ export default function ChatPage() {
         />
         <div>
           <div className="chat__name">{otherUser?.name}</div>
-          <div className="chat__status">онлайн</div>
+          <div className="chat__status">en ligne</div>
         </div>
       </div>
 
       {/* ===== MESSAGES ===== */}
       <div className="chat__messages">
-        {messages.map(m => (
+        {messages.map((m) => (
           <div
             key={m.id}
             className={`message ${
@@ -149,7 +155,10 @@ export default function ChatPage() {
           >
             {!m.isMine && (
               <img
-                src={otherUser?.avatar || "/avatar-placeholder.png"}
+                src={
+                  otherUser?.avatar ||
+                  "/avatar-placeholder.png"
+                }
                 className="message__avatar"
               />
             )}
@@ -157,10 +166,13 @@ export default function ChatPage() {
             <div className="message__bubble">
               <div className="message__text">{m.text}</div>
               <div className="message__time">
-                {new Date(m.createdAt).toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit"
-                })}
+                {new Date(m.createdAt).toLocaleTimeString(
+                  [],
+                  {
+                    hour: "2-digit",
+                    minute: "2-digit"
+                  }
+                )}
               </div>
             </div>
           </div>
@@ -168,7 +180,7 @@ export default function ChatPage() {
 
         {typing && (
           <div className="chat__typing">
-            {otherUser?.name} печатает…
+            {otherUser?.name} est en train d’écrire…
           </div>
         )}
 
@@ -180,10 +192,12 @@ export default function ChatPage() {
         <input
           value={text}
           onChange={handleTyping}
-          placeholder="Введите сообщение…"
-          onKeyDown={e => e.key === "Enter" && sendMessage()}
+          placeholder="Écrivez un message…"
+          onKeyDown={(e) =>
+            e.key === "Enter" && sendMessage()
+          }
         />
-        <button onClick={sendMessage}>Отправить</button>
+        <button onClick={sendMessage}>Envoyer</button>
       </div>
     </div>
   );

@@ -18,25 +18,25 @@ export default function ResetPasswordPage() {
     });
 
     if (res.ok) {
-      toast.success("🔐 Пароль изменён");
+      toast.success("🔐 Mode de passe modifier");
       navigate("/auth");
     } else {
-      toast.error("Ссылка недействительна");
+      toast.error("Lien non valide");
     }
   };
 
   return (
     <div className="reset">
       <form className="reset__card" onSubmit={submit}>
-        <h2>Сменить пароль</h2>
+        <h2>Changer le mot de passe </h2>
         <input
           type="password"
-          placeholder="Новый пароль"
+          placeholder="Nouveau mot de passe "
           value={password}
           onChange={e => setPassword(e.target.value)}
           required
         />
-        <button className="primary">Сохранить</button>
+        <button className="primary">Enregistrer</button>
       </form>
     </div>
   );

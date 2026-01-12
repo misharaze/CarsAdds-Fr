@@ -1,10 +1,8 @@
-import  { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import "./ListingDetailsPage.scss";
 import CarHistoryCheck from "../../components/CarHistoryCheck/CarHistoryCheck";
 import { API_URL } from "../../config/api";
-import { useNavigate } from "react-router-dom";
-
 
 export default function ListingDetailsPage() {
   const { id } = useParams();
@@ -16,62 +14,60 @@ export default function ListingDetailsPage() {
     fetch(`${API_URL}/api/listings/${id}`)
       .then(res => res.json())
       .then(data => {
-        // ✅ если нет массива фото — делаем из одного
+        // ✅ si aucune galerie — transformer une image en tableau
         data.images = data.images?.length ? data.images : [data.image];
         setCar(data);
       })
       .catch(console.error);
   }, [id]);
 
-  if (!car) return <p className="loading">Загрузка...</p>;
+  if (!car) return <p className="loading">Chargement…</p>;
 
+  const handleMessage = async () => {
+    const token = localStorage.getItem("token");
 
+    if (!token) {
+      alert("Connectez-vous pour contacter le vendeur");
+      return;
+    }
 
-const handleMessage = async () => {
-  const token = localStorage.getItem("token");
+    if (
+      car.userId ===
+      JSON.parse(atob(token.split(".")[1])).id
+    ) {
+      alert("Vous ne pouvez pas vous écrire à vous-même");
+      return;
+    }
 
-  if (!token) {
-    alert("Войдите, чтобы написать продавцу");
-    return;
+    const res = await fetch(
+      `${API_URL}/api/messages/start`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          listingId: car.id,
+          text: "Bonjour ! Cette annonce m’intéresse."
+        })
+      }
+    );
 
+    const data = await res.json();
 
-  }
-if (car.userId === JSON.parse(atob(token.split(".")[1])).id) {
-    alert("Нельзя написать самому себе");
-    return;
-  }
+    if (!res.ok && !data.conversationId) {
+      alert(data.error || "Erreur");
+      return;
+    }
 
-
-const res = await fetch(`${API_URL}/api/messages/start`, {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${token}`
-  },
-  body: JSON.stringify({
-    listingId: car.id,
-    text: "Здравствуйте! Меня интересует это объявление."
-  })
-});
-
-
-
- const data = await res.json();
-
-if (!res.ok && !data.conversationId) {
-  alert(data.error || "Ошибка");
-  return;
-}
-
-navigate(`/messages/${data.conversationId}`);
-}
-
+    navigate(`/messages/${data.conversationId}`);
+  };
 
   return (
     <div className="details fade-in">
       <div className="details__wrapper slide-up">
-
-        {/* ✅ ЛЕВАЯ КАРУСЕЛЬ */}
+        {/* ✅ CARROUSEL GAUCHE */}
         <div className="details__image-card">
           <img
             src={car.images[activeImage]}
@@ -79,52 +75,81 @@ navigate(`/messages/${data.conversationId}`);
             className="main-image fade-scale"
           />
 
-          {/* ✅ Миниатюры */}
+          {/* ✅ MINIATURES */}
           <div className="details__thumbs">
             {car.images.map((img, i) => (
               <img
                 key={i}
                 src={img}
-                alt="thumb"
-                className={activeImage === i ? "active" : ""}
+                alt="miniature"
+                className={
+                  activeImage === i ? "active" : ""
+                }
                 onClick={() => setActiveImage(i)}
               />
             ))}
           </div>
         </div>
 
-        {/* ✅ ПРАВАЯ ЧАСТЬ */}
+        {/* ✅ PARTIE DROITE */}
         <div className="details__info-card fade-right">
-          <h1>{car.brand} {car.model}</h1>
+          <h1>
+            {car.brand} {car.model}
+          </h1>
           <p className="price">{car.price} €</p>
 
           <div className="details__specs">
-            <div><span>Год</span>{car.year}</div>
-            <div><span>Пробег</span>{car.mileage} км</div>
-            <div><span>VIN</span>{car.vin || "Не указан"}</div>
-            <div><span>Топливо</span>{car.fuelType}</div>
-            <div><span>Коробка</span>{car.gearbox}</div>
-            <div><span>Привод</span>{car.drive}</div>
+            <div>
+              <span>Année</span>
+              {car.year}
+            </div>
+            <div>
+              <span>Kilométrage</span>
+              {car.mileage} km
+            </div>
+            <div>
+              <span>VIN</span>
+              {car.vin || "Non renseigné"}
+            </div>
+            <div>
+              <span>Carburant</span>
+              {car.fuelType}
+            </div>
+            <div>
+              <span>Boîte</span>
+              {car.gearbox}
+            </div>
+            <div>
+              <span>Transmission</span>
+              {car.drive}
+            </div>
           </div>
 
           <div className="details__description">
-            <h3>Описание</h3>
+            <h3>Description</h3>
             <p>{car.description}</p>
           </div>
 
           {car.vin && <CarHistoryCheck vin={car.vin} />}
 
-          {/* ✅ КНОПКИ */}
+          {/* ✅ ACTIONS */}
           <div className="details__actions">
-            <button className="buy-btn">Купить сейчас</button>
-       
-       <button className="message-btn" onClick={handleMessage}>
-  Написать продавцу
-</button>
-            <button className="save-btn">В избранное</button>
+            <button className="buy-btn">
+              Acheter maintenant
+            </button>
+
+            <button
+              className="message-btn"
+              onClick={handleMessage}
+            >
+              Contacter le vendeur
+            </button>
+
+            <button className="save-btn">
+              Ajouter aux favoris
+            </button>
           </div>
         </div>
-
       </div>
     </div>
   );

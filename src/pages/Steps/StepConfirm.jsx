@@ -8,7 +8,7 @@ export default function StepConfirm({ prev, submit, form, images }) {
 
     return (
       <div className="step-card">
-        <h2 className="title">Проверьте данные</h2>
+        <h2 className="title">Vérifications </h2>
   
         <pre>{JSON.stringify(form, null, 2)}</pre>
   
@@ -19,7 +19,7 @@ export default function StepConfirm({ prev, submit, form, images }) {
         </div>
   
         <div className="nav-buttons">
-          <Button onClick={prev}>← Назад</Button>
+          <Button onClick={prev}>← Retour</Button>
         
           <Button
   onClick={submit}
@@ -29,7 +29,7 @@ export default function StepConfirm({ prev, submit, form, images }) {
   {loading ? (
     <div className="spinner"></div>
   ) : (
-    "Опубликовать"
+    "Publier"
   )}
 </Button>
 

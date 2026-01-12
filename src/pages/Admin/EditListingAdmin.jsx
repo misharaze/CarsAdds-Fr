@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import AdminModal from "../../components/admin/AdminModal.jsx";
+//mport AdminModal from "../../components/admin/AdminModal.jsx";
 import "./AdminEditListingPage.scss";
 import { API_URL } from "../../config/api.js";
 //const API_URL = "http://localhost:5001";
 
 export default function AdminEditListingPage() {
-  const { id } = useParams();        // /admin/listings/:id/edit
+  const { id } = useParams(); // /admin/listings/:id/edit
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
@@ -31,23 +31,25 @@ export default function AdminEditListingPage() {
     description: ""
   });
 
-  // загрузка объявления
+  // chargement de l’annonce
   useEffect(() => {
     const loadListing = async () => {
       try {
-        const res = await fetch(`${API_URL}/api/listings?page=1&limit=1&id=${id}`);
-        // если у тебя нет фильтра по id на бэке, лучше сделать отдельный GET /api/listings/:id
-        // пока сделаем проще: GET /api/listings и найдём по id (не лучший вариант, но рабочий мок)
+        const res = await fetch(
+          `${API_URL}/api/listings?page=1&limit=1&id=${id}`
+        );
+        // s’il n’y a pas de filtre par id côté back,
+        // on récupère toutes les annonces et on cherche par id
         const allRes = await fetch(`${API_URL}/api/listings`);
         const data = await allRes.json();
 
-        const list = data.items || data; // зависит от того, что возвращает бэк
+        const list = data.items || data;
         const found = Array.isArray(list)
           ? list.find((l) => String(l.id) === String(id))
           : null;
 
         if (!found) {
-          toast.error("Объявление не найдено");
+          toast.error("Annonce introuvable");
           navigate("/admin/listings");
           return;
         }
@@ -73,7 +75,7 @@ export default function AdminEditListingPage() {
         }
       } catch (e) {
         console.error(e);
-        toast.error("Ошибка загрузки объявления");
+        toast.error("Erreur lors du chargement de l’annonce");
         navigate("/admin/listings");
       } finally {
         setLoading(false);
@@ -120,14 +122,14 @@ export default function AdminEditListingPage() {
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || "Ошибка сохранения");
+        throw new Error(data.error || "Erreur lors de l’enregistrement");
       }
 
-      toast.success("Объявление обновлено");
+      toast.success("Annonce mise à jour");
       navigate("/admin/listings");
     } catch (e) {
       console.error(e);
-      toast.error(e.message || "Ошибка обновления");
+      toast.error(e.message || "Erreur lors de la mise à jour");
     } finally {
       setSaving(false);
     }
@@ -136,7 +138,9 @@ export default function AdminEditListingPage() {
   if (loading) {
     return (
       <div className="admin-edit fade-in">
-        <div className="admin-edit__loading">Загрузка объявления…</div>
+        <div className="admin-edit__loading">
+          Chargement de l’annonce…
+        </div>
       </div>
     );
   }
@@ -145,25 +149,25 @@ export default function AdminEditListingPage() {
     <div className="admin-edit fade-in">
       <div className="admin-edit__header">
         <div>
-          <h1>Редактирование объявления #{id}</h1>
-          <p>Измените данные объявления и сохраните изменения</p>
+          <h1>Modification de l’annonce #{id}</h1>
+          <p>Modifiez les informations et enregistrez les changements</p>
         </div>
         <button
           type="button"
           className="admin-edit__back"
           onClick={() => navigate("/admin/listings")}
         >
-          ← Назад к списку
+          ← Retour à la liste
         </button>
       </div>
 
       <div className="admin-edit__content">
         <form className="admin-edit__form" onSubmit={handleSave}>
           <section>
-            <h2>Основная информация</h2>
+            <h2>Informations principales</h2>
             <div className="admin-edit__grid">
               <div className="field">
-                <label>Марка</label>
+                <label>Marque</label>
                 <input
                   name="brand"
                   value={form.brand}
@@ -172,7 +176,7 @@ export default function AdminEditListingPage() {
                 />
               </div>
               <div className="field">
-                <label>Модель</label>
+                <label>Modèle</label>
                 <input
                   name="model"
                   value={form.model}
@@ -181,7 +185,7 @@ export default function AdminEditListingPage() {
                 />
               </div>
               <div className="field">
-                <label>Год</label>
+                <label>Année</label>
                 <input
                   type="number"
                   name="year"
@@ -190,7 +194,7 @@ export default function AdminEditListingPage() {
                 />
               </div>
               <div className="field">
-                <label>Цена (€)</label>
+                <label>Prix (€)</label>
                 <input
                   type="number"
                   name="price"
@@ -199,7 +203,7 @@ export default function AdminEditListingPage() {
                 />
               </div>
               <div className="field">
-                <label>Пробег (км)</label>
+                <label>Kilométrage (km)</label>
                 <input
                   type="number"
                   name="mileage"
@@ -208,7 +212,7 @@ export default function AdminEditListingPage() {
                 />
               </div>
               <div className="field">
-                <label>Объём двигателя</label>
+                <label>Cylindrée</label>
                 <input
                   name="engineVolume"
                   value={form.engineVolume}
@@ -216,7 +220,7 @@ export default function AdminEditListingPage() {
                 />
               </div>
               <div className="field">
-                <label>Мощность (л.с.)</label>
+                <label>Puissance (ch)</label>
                 <input
                   name="power"
                   value={form.power}
@@ -224,7 +228,7 @@ export default function AdminEditListingPage() {
                 />
               </div>
               <div className="field">
-                <label>Тип топлива</label>
+                <label>Type de carburant</label>
                 <input
                   name="fuelType"
                   value={form.fuelType}
@@ -232,7 +236,7 @@ export default function AdminEditListingPage() {
                 />
               </div>
               <div className="field">
-                <label>Коробка</label>
+                <label>Boîte de vitesses</label>
                 <input
                   name="gearbox"
                   value={form.gearbox}
@@ -240,7 +244,7 @@ export default function AdminEditListingPage() {
                 />
               </div>
               <div className="field">
-                <label>Привод</label>
+                <label>Transmission</label>
                 <input
                   name="drive"
                   value={form.drive}
@@ -248,7 +252,7 @@ export default function AdminEditListingPage() {
                 />
               </div>
               <div className="field">
-                <label>Цвет</label>
+                <label>Couleur</label>
                 <input
                   name="color"
                   value={form.color}
@@ -256,48 +260,52 @@ export default function AdminEditListingPage() {
                 />
               </div>
               <div className="field">
-                <label>Состояние</label>
+                <label>État</label>
                 <select
                   name="condition"
                   value={form.condition}
                   onChange={handleChange}
                 >
-                  <option value="">Не указано</option>
-                  <option value="new">Новый</option>
-                  <option value="used">Б/у</option>
+                  <option value="">Non spécifié</option>
+                  <option value="new">Neuf</option>
+                  <option value="used">Occasion</option>
                 </select>
               </div>
             </div>
           </section>
 
           <section>
-            <h2>Описание</h2>
+            <h2>Description</h2>
             <div className="field">
               <textarea
                 name="description"
                 rows={5}
                 value={form.description}
                 onChange={handleChange}
-                placeholder="Подробное описание автомобиля, комплектация, состояние, история обслуживания…"
+                placeholder="Description détaillée du véhicule, équipements, état, historique d’entretien…"
               />
             </div>
           </section>
 
           <section>
-            <h2>Фотография</h2>
+            <h2>Photo</h2>
             <div className="admin-edit__image-block">
               <div className="admin-edit__image-preview">
                 {imagePreview ? (
-                  <img src={imagePreview} alt="preview" />
+                  <img src={imagePreview} alt="aperçu" />
                 ) : (
                   <div className="admin-edit__image-placeholder">
-                    Нет картинки
+                    Aucune image
                   </div>
                 )}
               </div>
               <label className="admin-edit__image-upload">
-                Заменить фото
-                <input type="file" accept="image/*" onChange={handleImageChange} />
+                Remplacer la photo
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageChange}
+                />
               </label>
             </div>
           </section>
@@ -308,14 +316,14 @@ export default function AdminEditListingPage() {
               className="admin-edit__btn admin-edit__btn--ghost"
               onClick={() => navigate("/admin/listings")}
             >
-              Отмена
+              Annuler
             </button>
             <button
               type="submit"
               className="admin-edit__btn admin-edit__btn--primary"
               disabled={saving}
             >
-              {saving ? "Сохранение…" : "Сохранить изменения"}
+              {saving ? "Enregistrement…" : "Enregistrer les modifications"}
             </button>
           </div>
         </form>
